@@ -96,8 +96,8 @@ if question:
                 # Get sources from the same retrieval operation
                 sources = result.get("sources", [])
 
-                if "could not find this information" in answer.lower():
-                    sources = []
+                if not result.get("found", True):
+                    sources = []    
 
                 source_names = sorted({
                     item["source"] for item in sources
