@@ -204,14 +204,6 @@ The current evaluation uses basic keyword-based checks. It is intended as a simp
 - The evaluation script uses basic checks and does not measure all aspects of answer quality.
 - The sample employee handbook is a template. Its policy values are placeholders and must not be treated as verified company policies.
 
-## Future Improvements
-
-- Hybrid search combining semantic and keyword retrieval.
-- Reranking retrieved document chunks.
-- More comprehensive RAG evaluation.
-- Improved document support and metadata filtering.
-- Deployment with appropriate security and access controls.
-
 ---
 
 **Built as a hands-on project to explore Retrieval-Augmented Generation, vector databases, LLM integration, structured outputs, and workflow orchestration.**
