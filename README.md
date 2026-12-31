@@ -23,39 +23,28 @@ The application retrieves relevant information from a PDF, generates answers usi
 
 ```mermaid
 flowchart TD
-    subgraph INGESTION["Document Ingestion"]
-        A["Employee Handbook PDF"]
-        B["PDF Text Extraction"]
-        C["LangChain Document Handling and Text Splitting"]
-        D["HuggingFace Embeddings"]
-        E[("ChromaDB Vector Store")]
-
-        A --> B --> C --> D --> E
+    subgraph Ingestion["Document Ingestion"]
+        A["Employee Handbook PDF"] --> B["PDF Text Extraction"]
+        B --> C["LangChain Text Splitting"]
+        C --> D["HuggingFace Embeddings"]
+        D --> E[("ChromaDB Vector Store")]
     end
 
-    subgraph RUNTIME["Question Answering"]
-        F["User Question"]
-        G["Streamlit Interface"]
-        H["LangGraph Workflow"]
-        I["Retrieval Node"]
-        J["LangChain Retriever"]
-        K["Retrieve Relevant Chunks"]
-        L["Generation Node"]
-        M["LangChain ChatGroq"]
-        N["Groq LLM"]
-        O["Pydantic Validation"]
-        P["Answer and Source Pages"]
-
-        F --> G --> H
-        H --> I
-        I --> J
-        J --> K
+    subgraph QuestionAnswering["Question Answering"]
+        F["User Question"] --> G["Streamlit Interface"]
+        G --> H["LangGraph Workflow"]
+        H --> I["Retrieval Node"]
+        I --> J["LangChain Retriever"]
         E --> J
-        K --> L
-        L --> M --> N --> O --> P
+        J --> K["Relevant Chunks"]
+        K --> L["Generation Node"]
+        L --> M["LangChain ChatGroq"]
+        M --> N["Groq LLM"]
+        N --> O["Pydantic Validation"]
+        O --> P["Answer and Source Pages"]
         P --> G
     end
-
+```
 
 ## How It Works
 
