@@ -23,19 +23,39 @@ The application retrieves relevant information from a PDF, generates answers usi
 
 ```mermaid
 flowchart TD
-    A[Employee Handbook PDF] --> B[PDF Text Extraction]
-    B --> C[Text Chunking]
-    C --> D[Sentence Transformer Embeddings]
-    D --> E[(ChromaDB)]
+    subgraph INGESTION["Document Ingestion"]
+        A["Employee Handbook PDF"]
+        B["PDF Text Extraction"]
+        C["LangChain Document Handling and Text Splitting"]
+        D["HuggingFace Embeddings"]
+        E[("ChromaDB Vector Store")]
 
-    F[User Question] --> G[LangGraph Workflow]
-    G --> H[Retrieve Relevant Chunks]
-    E --> H
-    H --> I[Groq LLM]
-    I --> J[Pydantic Validation]
-    J --> K[Streamlit Interface]
-    K --> L[Answer and Source Pages]
-```
+        A --> B --> C --> D --> E
+    end
+
+    subgraph RUNTIME["Question Answering"]
+        F["User Question"]
+        G["Streamlit Interface"]
+        H["LangGraph Workflow"]
+        I["Retrieval Node"]
+        J["LangChain Retriever"]
+        K["Retrieve Relevant Chunks"]
+        L["Generation Node"]
+        M["LangChain ChatGroq"]
+        N["Groq LLM"]
+        O["Pydantic Validation"]
+        P["Answer and Source Pages"]
+
+        F --> G --> H
+        H --> I
+        I --> J
+        J --> K
+        E --> J
+        K --> L
+        L --> M --> N --> O --> P
+        P --> G
+    end
+
 
 ## How It Works
 
