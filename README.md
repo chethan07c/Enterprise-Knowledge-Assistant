@@ -1,112 +1,217 @@
+
 # Enterprise Knowledge Assistant
 
-A document-based question-answering application that uses Retrieval-Augmented Generation (RAG) to answer questions from an employee handbook.
+A document-based question-answering application that uses **Retrieval-Augmented Generation (RAG)** to answer questions from an employee handbook.
 
-## Features
+The application retrieves relevant information from a PDF, generates answers using an LLM through the Groq API, and displays the supporting source document and page numbers.
 
-- Loads and extracts text from PDF documents.
-- Splits documents into smaller chunks.
-- Generates embeddings using Sentence Transformers.
-- Stores document embeddings in ChromaDB.
-- Retrieves relevant information using semantic search.
-- Generates answers using the Groq API.
-- Uses LangGraph to orchestrate retrieval and answer generation.
-- Validates generated responses using Pydantic.
-- Displays answers and source information through Streamlit.
-- Rejects questions that cannot be answered from the handbook.
+## Key Features
 
-## Technologies Used
+- **PDF Processing:** Extracts text from employee handbook PDF documents.
+- **Text Chunking:** Splits documents into smaller overlapping chunks for retrieval.
+- **Semantic Embeddings:** Uses Sentence Transformers (`all-MiniLM-L6-v2`) to generate document embeddings.
+- **Vector Database:** Stores and retrieves document embeddings using ChromaDB.
+- **Context-Aware Responses:** Retrieves relevant document content before generating an answer.
+- **Query Expansion:** Improves retrieval for selected policy-related terms.
+- **LLM Integration:** Uses the Groq API for answer generation.
+- **Workflow Orchestration:** Uses LangGraph to coordinate retrieval and answer generation.
+- **Structured Output Validation:** Uses Pydantic to validate the generated response structure.
+- **Source Tracking:** Displays the source document and relevant page numbers.
+- **Out-of-Scope Handling:** Responds when the handbook does not contain sufficient information.
 
-- Python
-- LangChain
-- LangGraph
-- ChromaDB
-- Sentence Transformers
-- Groq API
-- Pydantic
-- Streamlit
-- PyPDF
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Employee Handbook PDF] --> B[PDF Text Extraction]
+    B --> C[Text Chunking]
+    C --> D[Sentence Transformer Embeddings]
+    D --> E[(ChromaDB)]
+
+    F[User Question] --> G[LangGraph Workflow]
+    G --> H[Retrieve Relevant Chunks]
+    E --> H
+    H --> I[Groq LLM]
+    I --> J[Pydantic Validation]
+    J --> K[Streamlit Interface]
+    K --> L[Answer and Source Pages]
+```
+
+## How It Works
+
+### 1. Document Ingestion
+- Loads the employee handbook PDF.
+- Extracts text and page metadata using PyPDF.
+- Splits extracted text into overlapping chunks.
+
+### 2. Embedding Generation
+- Uses the `all-MiniLM-L6-v2` Sentence Transformer model.
+- Converts document chunks into numerical vector embeddings.
+
+### 3. Vector Storage and Retrieval
+- Stores embeddings and document metadata in ChromaDB.
+- Uses semantic similarity search to retrieve relevant content for a user question.
+
+### 4. Answer Generation
+- LangGraph orchestrates the retrieval and generation workflow.
+- Retrieved content is passed to the Groq-hosted LLM.
+- The model is instructed to answer using the available handbook context.
+- Pydantic validates the generated response structure.
+
+### 5. User Interface
+- Streamlit provides an interactive question-answering interface.
+- Displays the generated answer, source document, page numbers, and response time.
+- Handles questions that cannot be answered from the handbook.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Application development |
+| LangChain | Document and LLM integration |
+| LangGraph | Workflow orchestration |
+| ChromaDB | Vector storage and retrieval |
+| Sentence Transformers | Text embeddings |
+| Groq API | LLM inference |
+| Pydantic | Structured output validation |
+| Streamlit | Web application interface |
+| PyPDF | PDF text extraction |
 
 ## Project Structure
 
 ```text
-Enterprise_Knowledge_Assistant/
+Enterprise-Knowledge-Assistant/
 │
-├── documents/
-│   └── Employee-Handbook.pdf
+├── documents/          # Add your PDF handbook here
+├── chroma_db/          # Generated vector database
 │
-├── chroma_db/
+├── agent.py            # LangGraph retrieval and generation workflow
+├── app.py              # Streamlit application
+├── embeddings.py       # Embedding generation
+├── evaluation.py       # Basic RAG evaluation
+├── ingest.py           # PDF loading and text chunking
+├── schemas.py          # Pydantic response schemas
+├── pydantic_test.py    # Pydantic validation example
+├── search_test.py      # Vector search testing
+├── vector_store.py     # ChromaDB indexing
 │
-├── agent.py
-├── app.py
-├── embeddings.py
-├── evaluation.py
-├── ingest.py
-├── pydantic_test.py
-├── schemas.py
-├── search_test.py
-├── vector_store.py
 ├── requirements.txt
+├── .gitignore
 └── README.md
+```
 
+**Note:** The `documents/` and `chroma_db/` folders are created or populated locally. They are not included in this GitHub repository.
 
-## Setup Instructions
+## Getting Started
 
-### 1. Clone the repository
+### Prerequisites
 
-git clone <your-repository-url>
-cd Enterprise_Knowledge_Assistant
+- Python 3.10 or later
+- A Groq API key
+- An employee handbook PDF
 
-### 2. Create a virtual environment
+### 1. Clone the Repository
 
+```bash
+git clone https://github.com/chethan07c/Enterprise-Knowledge-Assistant.git
+cd Enterprise-Knowledge-Assistant
+```
+
+### 2. Create a Virtual Environment
+
+```bash
 python -m venv venv
+```
 
-### 3. Activate the environment
+Activate it in Windows PowerShell:
 
-Windows PowerShell:
-
+```powershell
 .\venv\Scripts\Activate.ps1
+```
 
-### 4. Install dependencies
+### 3. Install Dependencies
 
+```bash
 pip install -r requirements.txt
+```
 
-### 5. Configure the API key
+### 4. Configure the API Key
 
-Create a .env file in the parent directory of the project.
+Create a `.env` file in the **parent directory of the project folder**.
 
-Add:
+Add your Groq API key:
 
+```env
 GROQ_API_KEY=your_groq_api_key
+```
 
-Never commit your .env file or expose your API key.
+Never upload your API key or `.env` file to GitHub.
 
-### 6. Add the PDF document
+### 5. Add Your PDF Document
 
-Create a documents folder inside the project directory.
+Create a `documents` folder inside the project directory.
 
-Place your employee handbook PDF inside it.
+Place your employee handbook PDF inside it using the expected filename:
 
-### 7. Build the vector database
+```text
+documents/
+└── Employee-Handbook.pdf
+```
 
+### 6. Build the Vector Database
+
+Run:
+
+```bash
 python vector_store.py
+```
 
-Run this only when creating or rebuilding the database.
+This processes the PDF, generates embeddings, and stores them in ChromaDB.
 
-### 8. Start the application
+Run this when creating or rebuilding the vector database. Avoid running it repeatedly on an existing database unless you intend to rebuild it.
 
+### 7. Start the Application
+
+```bash
 streamlit run app.py
+```
 
-Open the local URL displayed in the terminal.
+Open the local URL displayed in your terminal.
 
 ## Evaluation
 
 Run the evaluation script:
 
+```bash
 python evaluation.py
+```
 
-The tests cover annual leave, sick leave, working hours, work-from-home policy, and rejection of unrelated questions.
+The evaluation script checks five example scenarios:
 
-## Important Note
+- Annual leave policy
+- Sick leave policy
+- Working hours
+- Work-from-home policy
+- An unrelated question that should be rejected
 
-The employee handbook used in this project is a sample template. Some policy values are placeholders and should not be treated as verified company policies.
+The current evaluation uses basic keyword-based checks. It is intended as a simple functional test, not a comprehensive RAG evaluation benchmark.
+
+## Limitations
+
+- Answers depend on the quality and content of the uploaded PDF.
+- Retrieval quality depends on document chunking and embedding similarity.
+- The application requires a valid Groq API key for answer generation.
+- The evaluation script uses basic checks and does not measure all aspects of answer quality.
+- The sample employee handbook is a template. Its policy values are placeholders and must not be treated as verified company policies.
+
+## Future Improvements
+
+- Hybrid search combining semantic and keyword retrieval.
+- Reranking retrieved document chunks.
+- More comprehensive RAG evaluation.
+- Improved document support and metadata filtering.
+- Deployment with appropriate security and access controls.
+
+---
+
+**Built as a hands-on project to explore Retrieval-Augmented Generation, vector databases, LLM integration, structured outputs, and workflow orchestration.**
